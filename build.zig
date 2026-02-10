@@ -30,7 +30,30 @@ const cpp_files = [_][]const u8{
     "teensy3/WMath.cpp",
 };
 
+pub fn get_teensyduino_files() void {
+    const gpa = std.heap.page_allocator;
+
+    const base = "Teensyduino.app/Contents/Java/hardware";
+
+    // each is a file to copy in the format .{"from_path", "to_path"}
+    const file_transfers = [_][2][]const u8 {
+        .{base ++ "/teensy/avr/cores/teensy3/", "./teensy3/"},
+        .{base ++ "/tools/arm/arm-none-eabi/include/", "./include/"},
+        .{base ++ "/tools/arm/arm-none-eabi/lib/thumb/", "./thumb/"},
+        .{base ++ "/tools/arm/lib/gcc/arm-none-eabi/11.3.1/thumb/", "./gcc/"},
+    };
+
+    for (file_transfers) |transfer|{
+        const copy_command = [_][]const u8 {"cp", "-n", "-R", transfer[0], transfer[1]};
+        var child = std.process.Child.init(&copy_command, gpa);
+        child.spawn() catch |err| {
+            std.debug.print("{}", .{err});
+        };
+    }
+}
+
 pub fn build(b: *std.Build) void {
+    get_teensyduino_files();
     const target = b.resolveTargetQuery(.{
         .cpu_arch = .thumb,
         .cpu_model = .{ .explicit = &std.Target.arm.cpu.cortex_m4 },

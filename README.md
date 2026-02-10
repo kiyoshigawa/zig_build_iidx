@@ -22,6 +22,9 @@
 - [x]Compile teensy3 core
 - [x]Make zig build a basic `c` project to get more comfortable with the build system and how it functions
 
+## Pre-build Instructions
+#### Mac:
+Download [`Teensyduino.app` (v1.59 used here)](https://www.pjrc.com/teensy/td_download.html) and place it in root directory before building.
 
 ## Tabstacks
 https://www.pjrc.com/teensy/td_download.html -- download page for the most recent teensy software, loader, etc
